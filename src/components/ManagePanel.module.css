@@ -141,6 +141,51 @@
   gap: 20px;
 }
 
+.importControls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.fileInput {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fileInput input {
+  padding: 12px;
+  border: 1px dashed rgba(31, 41, 55, 0.18);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.previewCard {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 247, 237, 0.6);
+}
+
+.previewCard p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.tipText {
+  margin: 14px 0 0;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+.errorList {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: #b91c1c;
+}
+
 .itemList {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { NavSite, SiteFormInput } from '../types/nav';
 import { readAppStorage, writeAppStorage } from '../utils/storage';
-import { createSiteFromFormInput, sortSitesByTitle } from '../utils/site';
+import { createSiteFromFormInput, normalizeUrl, sortSitesByTitle } from '../utils/site';
 
 export function useNavData(seedSites: NavSite[]) {
   const [storage, setStorage] = useState(readAppStorage);
@@ -64,14 +64,32 @@ export function useNavData(seedSites: NavSite[]) {
     }));
   }
 
+  function importSites(importedSites: NavSite[]) {
+    setStorage((currentStorage) => {
+      const existingUrlSet = new Set(
+        [...seedSites, ...currentStorage.customSites].map((site) => normalizeUrl(site.url)),
+      );
+
+      return {
+        ...currentStorage,
+        customSites: [
+          ...currentStorage.customSites,
+          ...importedSites.filter((site) => !existingUrlSet.has(normalizeUrl(site.url))),
+        ],
+      };
+    });
+  }
+
   return {
     allSites,
     customSites: sortSitesByTitle(storage.customSites),
+    visibleSeedSites: sortSitesByTitle(visibleSeedSites),
     hiddenSeedSites: sortSitesByTitle(hiddenSeedSites),
     createManualSite,
     updateCustomSite,
     deleteCustomSite,
     hideSeedSite,
     restoreSeedSite,
+    importSites,
   };
 }

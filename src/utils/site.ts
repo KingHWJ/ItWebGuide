@@ -71,6 +71,25 @@ export function createSiteFromFormInput(
   };
 }
 
+export function normalizeUrl(url: string): string {
+  const parsedUrl = new URL(url);
+  const normalizedPath = parsedUrl.pathname.replace(/\/+$/, '') || '/';
+
+  parsedUrl.hash = '';
+  parsedUrl.protocol = parsedUrl.protocol.toLowerCase();
+  parsedUrl.hostname = parsedUrl.hostname.toLowerCase();
+  parsedUrl.pathname = normalizedPath;
+
+  if (
+    (parsedUrl.protocol === 'https:' && parsedUrl.port === '443') ||
+    (parsedUrl.protocol === 'http:' && parsedUrl.port === '80')
+  ) {
+    parsedUrl.port = '';
+  }
+
+  return parsedUrl.toString().replace(/\/$/, '');
+}
+
 export function createCategoryList(defaultCategories: NavCategory[], sites: NavSite[]): NavCategory[] {
   const categoryMap = new Map(defaultCategories.map((category) => [category.name, category]));
 

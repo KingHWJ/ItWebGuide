@@ -21,12 +21,14 @@ function App() {
   const {
     allSites,
     customSites,
+    visibleSeedSites,
     hiddenSeedSites,
     createManualSite,
     updateCustomSite,
     deleteCustomSite,
     hideSeedSite,
     restoreSeedSite,
+    importSites,
   } = useNavData(defaultSites);
 
   const sortedSites = sortSitesByTitle(allSites);
@@ -62,16 +64,16 @@ function App() {
         <section className={styles.section}>
           <ManagePanel
             categories={categoryList}
+            allSites={sortedSites}
             customSites={customSites}
             hiddenSeedSites={hiddenSeedSites}
-            visibleSeedSites={defaultSites.filter(
-              (site) => !hiddenSeedSites.some((hiddenSite) => hiddenSite.id === site.id),
-            )}
+            visibleSeedSites={visibleSeedSites}
             onCreateManualSite={createManualSite}
             onUpdateCustomSite={updateCustomSite}
             onDeleteCustomSite={deleteCustomSite}
             onHideSeedSite={hideSeedSite}
             onRestoreSeedSite={restoreSeedSite}
+            onImportSites={importSites}
           />
         </section>
       ) : null}

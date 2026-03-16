@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { NavCategory, NavSite, SiteFormInput } from '../types/nav';
+import { createImportPreview, parseImportContent, type ImportPreviewData } from '../utils/importers';
 import styles from './ManagePanel.module.css';
 
 const emptyFormState = {
@@ -12,6 +13,7 @@ const emptyFormState = {
 
 interface ManagePanelProps {
   categories: NavCategory[];
+  allSites: NavSite[];
   customSites: NavSite[];
   hiddenSeedSites: NavSite[];
   visibleSeedSites: NavSite[];
@@ -20,10 +22,12 @@ interface ManagePanelProps {
   onDeleteCustomSite: (siteId: string) => void;
   onHideSeedSite: (siteId: string) => void;
   onRestoreSeedSite: (siteId: string) => void;
+  onImportSites: (sites: NavSite[]) => void;
 }
 
 function ManagePanel({
   categories,
+  allSites,
   customSites,
   hiddenSeedSites,
   visibleSeedSites,
@@ -32,10 +36,14 @@ function ManagePanel({
   onDeleteCustomSite,
   onHideSeedSite,
   onRestoreSeedSite,
+  onImportSites,
 }: ManagePanelProps) {
   const [formState, setFormState] = useState(emptyFormState);
   const [editingSiteId, setEditingSiteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [selectedImportFile, setSelectedImportFile] = useState<File | null>(null);
+  const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
+  const [importMessage, setImportMessage] = useState('');
 
   useEffect(() => {
     if (!editingSiteId) {
@@ -112,6 +120,51 @@ function ManagePanel({
     }
 
     resetForm();
+  }
+
+  async function handlePreviewImport() {
+    if (!selectedImportFile) {
+      setImportMessage('请先选择一个 HTML 或 JSON 文件。');
+      return;
+    }
+
+    try {
+      const fileContent = await selectedImportFile.text();
+      const parsedImportData = parseImportContent(selectedImportFile.name, fileContent);
+      const previewData = createImportPreview(allSites, parsedImportData);
+      setImportPreview(previewData);
+      setImportMessage(
+        `已解析 ${previewData.sourceLabel}，可导入 ${previewData.result.imported} 条，重复 ${previewData.result.duplicated} 条。`,
+      );
+    } catch (error) {
+      setImportPreview(null);
+      setImportMessage(
+        error instanceof Error ? error.message : '文件解析失败，请检查导入文件格式。',
+      );
+    }
+  }
+
+  function handleConfirmImport() {
+    if (!importPreview) {
+      setImportMessage('请先完成预览，再确认导入。');
+      return;
+    }
+
+    onImportSites(importPreview.sites);
+    setImportMessage(`导入完成，本次写入 ${importPreview.result.imported} 条站点。`);
+    setSelectedImportFile(null);
+    setImportPreview(null);
+  }
+
+  function handleExportAllSites() {
+    const exportData = JSON.stringify(allSites, null, 2);
+    const fileBlob = new Blob([exportData], { type: 'application/json;charset=utf-8' });
+    const downloadUrl = window.URL.createObjectURL(fileBlob);
+    const anchorElement = document.createElement('a');
+    anchorElement.href = downloadUrl;
+    anchorElement.download = `it-web-guide-export-${new Date().toISOString().slice(0, 10)}.json`;
+    anchorElement.click();
+    window.URL.revokeObjectURL(downloadUrl);
   }
 
   return (
@@ -197,6 +250,59 @@ function ManagePanel({
         </form>
 
         <div className={styles.listColumn}>
+          <section className={styles.listCard}>
+            <div className={styles.formHeader}>
+              <h3>导入与导出</h3>
+              <span>书签 HTML / JSON</span>
+            </div>
+
+            <div className={styles.importControls}>
+              <label className={styles.fileInput}>
+                <span>选择导入文件</span>
+                <input
+                  type="file"
+                  accept=".html,.json"
+                  onChange={(event) => {
+                    const nextFile = event.target.files?.[0] ?? null;
+                    setSelectedImportFile(nextFile);
+                    setImportPreview(null);
+                    setImportMessage(nextFile ? `已选择文件：${nextFile.name}` : '');
+                  }}
+                />
+              </label>
+
+              <div className={styles.itemActions}>
+                <button type="button" className={styles.ghostButton} onClick={handlePreviewImport}>
+                  解析并预览
+                </button>
+                <button type="button" className={styles.primaryButton} onClick={handleConfirmImport}>
+                  确认导入
+                </button>
+                <button type="button" className={styles.ghostButton} onClick={handleExportAllSites}>
+                  导出 JSON
+                </button>
+              </div>
+            </div>
+
+            {importMessage ? <p className={styles.tipText}>{importMessage}</p> : null}
+
+            {importPreview ? (
+              <div className={styles.previewCard}>
+                <p>
+                  预览结果：总计 {importPreview.result.total} 条，可导入 {importPreview.result.imported} 条，
+                  重复 {importPreview.result.duplicated} 条，非法 {importPreview.result.invalid} 条。
+                </p>
+                {importPreview.result.errors.length > 0 ? (
+                  <ul className={styles.errorList}>
+                    {importPreview.result.errors.slice(0, 5).map((error) => (
+                      <li key={error}>{error}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+
           <section className={styles.listCard}>
             <div className={styles.formHeader}>
               <h3>我的站点</h3>
