@@ -52,13 +52,59 @@ export function useNavData(seedSites: NavSite[]) {
     }));
   }
 
+  /**
+   * 编辑默认站点时，不直接修改仓库里的种子数据。
+   * 这里会在本地生成一份覆盖版本，并把原始种子站点隐藏掉。
+   */
+  function editSeedSite(siteId: string, siteFormInput: SiteFormInput) {
+    const targetSeedSite = seedSites.find((site) => site.id === siteId);
+
+    if (!targetSeedSite) {
+      return;
+    }
+
+    setStorage((currentStorage) => {
+      const editedSeedSite = createSiteFromFormInput(siteFormInput, {
+        source: 'edited-seed',
+        id: targetSeedSite.id,
+        createdAt: targetSeedSite.createdAt,
+      });
+
+      const hasEditedVersion = currentStorage.customSites.some(
+        (site) => site.id === siteId,
+      );
+
+      return {
+        ...currentStorage,
+        customSites: hasEditedVersion
+          ? currentStorage.customSites.map((site) =>
+              site.id === siteId ? editedSeedSite : site,
+            )
+          : [...currentStorage.customSites, editedSeedSite],
+        hiddenSeedSiteIds: currentStorage.hiddenSeedSiteIds.includes(siteId)
+          ? currentStorage.hiddenSeedSiteIds
+          : [...currentStorage.hiddenSeedSiteIds, siteId],
+      };
+    });
+  }
+
   function deleteCustomSite(siteId: string) {
-    setStorage((currentStorage) => ({
-      ...currentStorage,
-      customSites: currentStorage.customSites.filter(
-        (site) => site.id !== siteId,
-      ),
-    }));
+    setStorage((currentStorage) => {
+      const targetSite = currentStorage.customSites.find(
+        (site) => site.id === siteId,
+      );
+
+      return {
+        ...currentStorage,
+        customSites: currentStorage.customSites.filter(
+          (site) => site.id !== siteId,
+        ),
+        hiddenSeedSiteIds:
+          targetSite?.source === 'edited-seed'
+            ? currentStorage.hiddenSeedSiteIds.filter((id) => id !== siteId)
+            : currentStorage.hiddenSeedSiteIds,
+      };
+    });
   }
 
   function hideSeedSite(siteId: string) {
@@ -106,6 +152,7 @@ export function useNavData(seedSites: NavSite[]) {
     hiddenSeedSites: sortSitesByTitle(hiddenSeedSites),
     createManualSite,
     updateCustomSite,
+    editSeedSite,
     deleteCustomSite,
     hideSeedSite,
     restoreSeedSite,

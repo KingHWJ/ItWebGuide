@@ -41,7 +41,8 @@ describe('App', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: '打开管理面板' }));
+    await user.click(screen.getByRole('button', { name: '站点管理' }));
+    await user.click(screen.getByRole('button', { name: '手工维护' }));
     await user.type(screen.getByLabelText('站点标题'), '自定义 React 文档');
     await user.type(
       screen.getByLabelText('站点网址'),
@@ -61,5 +62,27 @@ describe('App', () => {
     );
     expect(storedValue.customSites).toHaveLength(1);
     expect(storedValue.customSites[0].title).toBe('自定义 React 文档');
+  });
+
+  it('supports editing a default site and saving a local override', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '站点管理' }));
+    await user.click(screen.getByRole('button', { name: '编辑站点 PDAI' }));
+    await user.clear(screen.getByLabelText('站点标题'));
+    await user.type(screen.getByLabelText('站点标题'), 'PDAI 精选');
+    await user.clear(screen.getByLabelText('简介'));
+    await user.type(screen.getByLabelText('简介'), '本地覆盖后的 PDAI 入口');
+    await user.click(screen.getByRole('button', { name: '保存修改' }));
+
+    expect(screen.getByRole('link', { name: /PDAI 精选/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^PDAI$/i })).not.toBeInTheDocument();
+
+    const storedValue = JSON.parse(
+      window.localStorage.getItem(APP_STORAGE_KEY) ?? '{}',
+    );
+    expect(storedValue.hiddenSeedSiteIds).toContain('pdai-tech');
+    expect(storedValue.customSites[0].source).toBe('edited-seed');
   });
 });

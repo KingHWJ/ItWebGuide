@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { NavCategory, NavSite, SiteFormInput } from '../types/nav';
+import type {
+  NavCategory,
+  NavSite,
+  SiteFormInput,
+} from '../types/nav';
 import {
   createImportPreview,
   parseImportContent,
@@ -15,14 +19,26 @@ const emptyFormState = {
   description: '',
 };
 
+type ManagePanelSection = 'form' | 'import' | 'manage';
+
+type EditingTarget =
+  | {
+      siteId: string;
+      siteType: 'custom' | 'seed';
+    }
+  | null;
+
 interface ManagePanelProps {
   categories: NavCategory[];
+  activeSection: ManagePanelSection;
   allSites: NavSite[];
   customSites: NavSite[];
   hiddenSeedSites: NavSite[];
   visibleSeedSites: NavSite[];
+  onSectionChange: (section: ManagePanelSection) => void;
   onCreateManualSite: (siteFormInput: SiteFormInput) => void;
   onUpdateCustomSite: (siteId: string, siteFormInput: SiteFormInput) => void;
+  onEditSeedSite: (siteId: string, siteFormInput: SiteFormInput) => void;
   onDeleteCustomSite: (siteId: string) => void;
   onHideSeedSite: (siteId: string) => void;
   onRestoreSeedSite: (siteId: string) => void;
@@ -31,19 +47,22 @@ interface ManagePanelProps {
 
 function ManagePanel({
   categories,
+  activeSection,
   allSites,
   customSites,
   hiddenSeedSites,
   visibleSeedSites,
+  onSectionChange,
   onCreateManualSite,
   onUpdateCustomSite,
+  onEditSeedSite,
   onDeleteCustomSite,
   onHideSeedSite,
   onRestoreSeedSite,
   onImportSites,
 }: ManagePanelProps) {
   const [formState, setFormState] = useState(emptyFormState);
-  const [editingSiteId, setEditingSiteId] = useState<string | null>(null);
+  const [editingTarget, setEditingTarget] = useState<EditingTarget>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedImportFile, setSelectedImportFile] = useState<File | null>(
     null,
@@ -54,15 +73,19 @@ function ManagePanel({
   const [importMessage, setImportMessage] = useState('');
 
   useEffect(() => {
-    if (!editingSiteId) {
+    if (!editingTarget) {
       setFormState(emptyFormState);
       return;
     }
 
-    const editingSite = customSites.find((site) => site.id === editingSiteId);
+    const sourceSites =
+      editingTarget.siteType === 'seed' ? visibleSeedSites : customSites;
+    const editingSite = sourceSites.find(
+      (site) => site.id === editingTarget.siteId,
+    );
 
     if (!editingSite) {
-      setEditingSiteId(null);
+      setEditingTarget(null);
       setFormState(emptyFormState);
       return;
     }
@@ -74,7 +97,7 @@ function ManagePanel({
       tags: editingSite.tags.join(', '),
       description: editingSite.description,
     });
-  }, [editingSiteId, customSites]);
+  }, [editingTarget, visibleSeedSites, customSites]);
 
   function handleFieldChange(field: keyof typeof formState, value: string) {
     setFormState((currentFormState) => ({
@@ -84,9 +107,32 @@ function ManagePanel({
   }
 
   function resetForm() {
-    setEditingSiteId(null);
+    setEditingTarget(null);
     setErrorMessage('');
     setFormState(emptyFormState);
+  }
+
+  function openCreateForm() {
+    resetForm();
+    onSectionChange('form');
+  }
+
+  function openCustomEdit(siteId: string) {
+    setEditingTarget({
+      siteId,
+      siteType: 'custom',
+    });
+    setErrorMessage('');
+    onSectionChange('form');
+  }
+
+  function openSeedEdit(siteId: string) {
+    setEditingTarget({
+      siteId,
+      siteType: 'seed',
+    });
+    setErrorMessage('');
+    onSectionChange('form');
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -121,13 +167,16 @@ function ManagePanel({
       return;
     }
 
-    if (editingSiteId) {
-      onUpdateCustomSite(editingSiteId, normalizedInput);
+    if (editingTarget?.siteType === 'seed') {
+      onEditSeedSite(editingTarget.siteId, normalizedInput);
+    } else if (editingTarget?.siteType === 'custom') {
+      onUpdateCustomSite(editingTarget.siteId, normalizedInput);
     } else {
       onCreateManualSite(normalizedInput);
     }
 
     resetForm();
+    onSectionChange('manage');
   }
 
   async function handlePreviewImport() {
@@ -169,6 +218,7 @@ function ManagePanel({
     );
     setSelectedImportFile(null);
     setImportPreview(null);
+    onSectionChange('manage');
   }
 
   function handleExportAllSites() {
@@ -188,170 +238,218 @@ function ManagePanel({
     <section className={styles.panel}>
       <div className={styles.panelHeader}>
         <div>
-          <p className={styles.kicker}>数据管理</p>
-          <h2>手工维护个人导航数据</h2>
+          <p className={styles.kicker}>站点工作台</p>
+          <h2>维护内容、导入书签、管理默认站点</h2>
         </div>
         <p className={styles.description}>
-          默认站点来自仓库种子数据；你自己新增或后续导入的站点会保存在本地浏览器中。
+          默认站点跟随仓库维护；你在这里做的新增、编辑和导入，都会保存在浏览器本地。
         </p>
       </div>
 
-      <div className={styles.layout}>
-        <form className={styles.formCard} onSubmit={handleSubmit}>
+      <div className={styles.tabBar}>
+        <button
+          type="button"
+          className={`${styles.tabButton} ${activeSection === 'form' ? styles.tabActive : ''}`}
+          onClick={openCreateForm}
+        >
+          手工维护
+        </button>
+        <button
+          type="button"
+          className={`${styles.tabButton} ${activeSection === 'import' ? styles.tabActive : ''}`}
+          onClick={() => onSectionChange('import')}
+        >
+          导入导出
+        </button>
+        <button
+          type="button"
+          className={`${styles.tabButton} ${activeSection === 'manage' ? styles.tabActive : ''}`}
+          onClick={() => onSectionChange('manage')}
+        >
+          站点管理
+        </button>
+      </div>
+
+      {activeSection === 'form' ? (
+        <div className={styles.layout}>
+          <form className={styles.formCard} onSubmit={handleSubmit}>
+            <div className={styles.formHeader}>
+              <h3>
+                {editingTarget?.siteType === 'seed'
+                  ? '编辑默认站点'
+                  : editingTarget?.siteType === 'custom'
+                    ? '编辑个人站点'
+                    : '新增个人站点'}
+              </h3>
+              {editingTarget ? (
+                <button
+                  type="button"
+                  className={styles.ghostButton}
+                  onClick={resetForm}
+                >
+                  取消编辑
+                </button>
+              ) : null}
+            </div>
+
+            {editingTarget?.siteType === 'seed' ? (
+              <p className={styles.tipText}>
+                当前正在编辑默认站点，保存后会在本地生成一份覆盖版本，你仍然可以随时恢复默认内容。
+              </p>
+            ) : null}
+
+            <label>
+              <span>站点标题</span>
+              <input
+                aria-label="站点标题"
+                value={formState.title}
+                onChange={(event) => handleFieldChange('title', event.target.value)}
+                placeholder="例如：Java 17 API"
+              />
+            </label>
+
+            <label>
+              <span>站点网址</span>
+              <input
+                aria-label="站点网址"
+                value={formState.url}
+                onChange={(event) => handleFieldChange('url', event.target.value)}
+                placeholder="例如：https://docs.oracle.com/en/java/"
+              />
+            </label>
+
+            <label>
+              <span>分类</span>
+              <input
+                aria-label="分类"
+                list="category-options"
+                value={formState.category}
+                onChange={(event) =>
+                  handleFieldChange('category', event.target.value)
+                }
+                placeholder="例如：前端与文档"
+              />
+              <datalist id="category-options">
+                {categories.map((category) => (
+                  <option key={category.id} value={category.name} />
+                ))}
+              </datalist>
+            </label>
+
+            <label>
+              <span>标签</span>
+              <input
+                aria-label="标签"
+                value={formState.tags}
+                onChange={(event) => handleFieldChange('tags', event.target.value)}
+                placeholder="使用英文逗号分隔，例如：React, Hooks, 文档"
+              />
+            </label>
+
+            <label>
+              <span>简介</span>
+              <textarea
+                aria-label="简介"
+                rows={4}
+                value={formState.description}
+                onChange={(event) =>
+                  handleFieldChange('description', event.target.value)
+                }
+                placeholder="简单说明这个网站适合在什么场景下使用"
+              />
+            </label>
+
+            {errorMessage ? (
+              <p className={styles.errorMessage}>{errorMessage}</p>
+            ) : null}
+
+            <button type="submit" className={styles.primaryButton}>
+              {editingTarget ? '保存修改' : '新增站点'}
+            </button>
+          </form>
+
+          <section className={styles.sideCard}>
+            <h3>使用建议</h3>
+            <ul className={styles.tipList}>
+              <li>个人新增站点适合放你临时收藏或常用的私人入口。</li>
+              <li>默认站点建议只做本地覆盖，不直接改种子数据。</li>
+              <li>分类可以直接复用已有分类，也可以输入新的自定义分类。</li>
+            </ul>
+          </section>
+        </div>
+      ) : null}
+
+      {activeSection === 'import' ? (
+        <section className={styles.listCard}>
           <div className={styles.formHeader}>
-            <h3>{editingSiteId ? '编辑个人站点' : '新增个人站点'}</h3>
-            {editingSiteId ? (
+            <h3>导入与导出</h3>
+            <span>书签 HTML / JSON</span>
+          </div>
+
+          <div className={styles.importControls}>
+            <label className={styles.fileInput}>
+              <span>选择导入文件</span>
+              <input
+                type="file"
+                accept=".html,.json"
+                onChange={(event) => {
+                  const nextFile = event.target.files?.[0] ?? null;
+                  setSelectedImportFile(nextFile);
+                  setImportPreview(null);
+                  setImportMessage(nextFile ? `已选择文件：${nextFile.name}` : '');
+                }}
+              />
+            </label>
+
+            <div className={styles.itemActions}>
               <button
                 type="button"
                 className={styles.ghostButton}
-                onClick={resetForm}
+                onClick={handlePreviewImport}
               >
-                取消编辑
+                解析并预览
               </button>
-            ) : null}
+              <button
+                type="button"
+                className={styles.primaryButton}
+                onClick={handleConfirmImport}
+              >
+                确认导入
+              </button>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={handleExportAllSites}
+              >
+                导出 JSON
+              </button>
+            </div>
           </div>
 
-          <label>
-            <span>站点标题</span>
-            <input
-              value={formState.title}
-              onChange={(event) =>
-                handleFieldChange('title', event.target.value)
-              }
-              placeholder="例如：Java 17 API"
-            />
-          </label>
+          {importMessage ? <p className={styles.tipText}>{importMessage}</p> : null}
 
-          <label>
-            <span>站点网址</span>
-            <input
-              value={formState.url}
-              onChange={(event) => handleFieldChange('url', event.target.value)}
-              placeholder="例如：https://docs.oracle.com/en/java/"
-            />
-          </label>
-
-          <label>
-            <span>分类</span>
-            <input
-              list="category-options"
-              value={formState.category}
-              onChange={(event) =>
-                handleFieldChange('category', event.target.value)
-              }
-              placeholder="例如：前端与文档"
-            />
-            <datalist id="category-options">
-              {categories.map((category) => (
-                <option key={category.id} value={category.name} />
-              ))}
-            </datalist>
-          </label>
-
-          <label>
-            <span>标签</span>
-            <input
-              value={formState.tags}
-              onChange={(event) =>
-                handleFieldChange('tags', event.target.value)
-              }
-              placeholder="使用英文逗号分隔，例如：React, Hooks, 文档"
-            />
-          </label>
-
-          <label>
-            <span>简介</span>
-            <textarea
-              rows={4}
-              value={formState.description}
-              onChange={(event) =>
-                handleFieldChange('description', event.target.value)
-              }
-              placeholder="简单说明这个网站适合在什么场景下使用"
-            />
-          </label>
-
-          {errorMessage ? (
-            <p className={styles.errorMessage}>{errorMessage}</p>
+          {importPreview ? (
+            <div className={styles.previewCard}>
+              <p>
+                预览结果：总计 {importPreview.result.total} 条，可导入{' '}
+                {importPreview.result.imported} 条，重复{' '}
+                {importPreview.result.duplicated} 条，非法{' '}
+                {importPreview.result.invalid} 条。
+              </p>
+              {importPreview.result.errors.length > 0 ? (
+                <ul className={styles.errorList}>
+                  {importPreview.result.errors.slice(0, 5).map((error) => (
+                    <li key={error}>{error}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : null}
+        </section>
+      ) : null}
 
-          <button type="submit" className={styles.primaryButton}>
-            {editingSiteId ? '保存修改' : '新增站点'}
-          </button>
-        </form>
-
-        <div className={styles.listColumn}>
-          <section className={styles.listCard}>
-            <div className={styles.formHeader}>
-              <h3>导入与导出</h3>
-              <span>书签 HTML / JSON</span>
-            </div>
-
-            <div className={styles.importControls}>
-              <label className={styles.fileInput}>
-                <span>选择导入文件</span>
-                <input
-                  type="file"
-                  accept=".html,.json"
-                  onChange={(event) => {
-                    const nextFile = event.target.files?.[0] ?? null;
-                    setSelectedImportFile(nextFile);
-                    setImportPreview(null);
-                    setImportMessage(
-                      nextFile ? `已选择文件：${nextFile.name}` : '',
-                    );
-                  }}
-                />
-              </label>
-
-              <div className={styles.itemActions}>
-                <button
-                  type="button"
-                  className={styles.ghostButton}
-                  onClick={handlePreviewImport}
-                >
-                  解析并预览
-                </button>
-                <button
-                  type="button"
-                  className={styles.primaryButton}
-                  onClick={handleConfirmImport}
-                >
-                  确认导入
-                </button>
-                <button
-                  type="button"
-                  className={styles.ghostButton}
-                  onClick={handleExportAllSites}
-                >
-                  导出 JSON
-                </button>
-              </div>
-            </div>
-
-            {importMessage ? (
-              <p className={styles.tipText}>{importMessage}</p>
-            ) : null}
-
-            {importPreview ? (
-              <div className={styles.previewCard}>
-                <p>
-                  预览结果：总计 {importPreview.result.total} 条，可导入{' '}
-                  {importPreview.result.imported} 条， 重复{' '}
-                  {importPreview.result.duplicated} 条，非法{' '}
-                  {importPreview.result.invalid} 条。
-                </p>
-                {importPreview.result.errors.length > 0 ? (
-                  <ul className={styles.errorList}>
-                    {importPreview.result.errors.slice(0, 5).map((error) => (
-                      <li key={error}>{error}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            ) : null}
-          </section>
-
+      {activeSection === 'manage' ? (
+        <div className={styles.managementColumn}>
           <section className={styles.listCard}>
             <div className={styles.formHeader}>
               <h3>我的站点</h3>
@@ -360,30 +458,35 @@ function ManagePanel({
 
             {customSites.length === 0 ? (
               <p className={styles.emptyHint}>
-                这里会展示你手工新增或后续导入的站点。
+                这里会展示你手工新增、导入，或者本地覆盖后的默认站点。
               </p>
             ) : (
               <div className={styles.itemList}>
                 {customSites.map((site) => (
                   <article key={site.id} className={styles.item}>
-                    <div>
+                    <div className={styles.itemMain}>
                       <strong>{site.title}</strong>
                       <p>{site.category}</p>
+                      <span className={styles.itemBadge}>
+                        {getSourceLabel(site.source)}
+                      </span>
                     </div>
                     <div className={styles.itemActions}>
                       <button
                         type="button"
                         className={styles.ghostButton}
-                        onClick={() => setEditingSiteId(site.id)}
+                        onClick={() => openCustomEdit(site.id)}
                       >
-                        编辑
+                        编辑站点 {site.title}
                       </button>
                       <button
                         type="button"
                         className={styles.warnButton}
                         onClick={() => onDeleteCustomSite(site.id)}
                       >
-                        删除
+                        {site.source === 'edited-seed'
+                          ? `恢复默认 ${site.title}`
+                          : `删除站点 ${site.title}`}
                       </button>
                     </div>
                   </article>
@@ -394,24 +497,34 @@ function ManagePanel({
 
           <section className={styles.listCard}>
             <div className={styles.formHeader}>
-              <h3>默认站点可隐藏</h3>
+              <h3>默认站点</h3>
               <span>{visibleSeedSites.length} 条</span>
             </div>
 
             <div className={styles.itemList}>
               {visibleSeedSites.map((site) => (
                 <article key={site.id} className={styles.item}>
-                  <div>
+                  <div className={styles.itemMain}>
                     <strong>{site.title}</strong>
                     <p>{site.category}</p>
+                    <span className={styles.itemBadge}>默认站点</span>
                   </div>
-                  <button
-                    type="button"
-                    className={styles.ghostButton}
-                    onClick={() => onHideSeedSite(site.id)}
-                  >
-                    隐藏
-                  </button>
+                  <div className={styles.itemActions}>
+                    <button
+                      type="button"
+                      className={styles.ghostButton}
+                      onClick={() => openSeedEdit(site.id)}
+                    >
+                      编辑站点 {site.title}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.warnButton}
+                      onClick={() => onHideSeedSite(site.id)}
+                    >
+                      隐藏站点 {site.title}
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -431,26 +544,45 @@ function ManagePanel({
               <div className={styles.itemList}>
                 {hiddenSeedSites.map((site) => (
                   <article key={site.id} className={styles.item}>
-                    <div>
+                    <div className={styles.itemMain}>
                       <strong>{site.title}</strong>
                       <p>{site.category}</p>
+                      <span className={styles.itemBadge}>已隐藏</span>
                     </div>
-                    <button
-                      type="button"
-                      className={styles.ghostButton}
-                      onClick={() => onRestoreSeedSite(site.id)}
-                    >
-                      恢复
-                    </button>
+                    <div className={styles.itemActions}>
+                      <button
+                        type="button"
+                        className={styles.ghostButton}
+                        onClick={() => onRestoreSeedSite(site.id)}
+                      >
+                        恢复站点 {site.title}
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>
             )}
           </section>
         </div>
-      </div>
+      ) : null}
     </section>
   );
+}
+
+function getSourceLabel(source: NavSite['source']) {
+  if (source === 'manual') {
+    return '手工新增';
+  }
+
+  if (source === 'imported') {
+    return '导入站点';
+  }
+
+  if (source === 'edited-seed') {
+    return '默认站点覆盖';
+  }
+
+  return '默认站点';
 }
 
 export default ManagePanel;
