@@ -1,10 +1,26 @@
+import { useDeferredValue, useState } from 'react';
+import CategorySidebar from './components/CategorySidebar';
+import SearchBar from './components/SearchBar';
+import SiteGrid from './components/SiteGrid';
 import { defaultCategories, defaultSites } from './data/defaultSites';
 import styles from './App.module.css';
-import { buildCategoryMap, groupSitesByCategory, sortSitesByTitle } from './utils/site';
+import {
+  createCategoryCountMap,
+  siteMatchesKeyword,
+  sortSitesByTitle,
+} from './utils/site';
 
 function App() {
-  const categoryMap = buildCategoryMap(defaultCategories);
-  const groupedSites = groupSitesByCategory(sortSitesByTitle(defaultSites));
+  const [keyword, setKeyword] = useState('');
+  const [activeCategory, setActiveCategory] = useState('全部');
+  const deferredKeyword = useDeferredValue(keyword);
+
+  const sortedSites = sortSitesByTitle(defaultSites);
+  const categoryCounts = createCategoryCountMap(sortedSites);
+  const filteredSites = sortedSites.filter((site) => {
+    const matchesCategory = activeCategory === '全部' || site.category === activeCategory;
+    return matchesCategory && siteMatchesKeyword(site, deferredKeyword);
+  });
 
   return (
     <main className={styles.page}>
@@ -12,59 +28,42 @@ function App() {
         <p className={styles.badge}>IT Web Guide</p>
         <h1>个人技术导航站</h1>
         <p className={styles.description}>
-          这里将逐步汇总你常用的技术站点、文档和学习入口，第一版优先完成本地可用、可维护、可扩展的导航体验。
+          面向你个人日常使用的技术导航首页。先在一个页面里集中管理常用技术站点，后续再逐步接入导入、编辑、去重和本地存储。
         </p>
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>默认技术站点</h2>
-          <p>先把你的核心技术入口沉淀为一份可维护的种子数据，后续再接搜索、导入和本地存储。</p>
-        </div>
-
-        <div className={styles.categoryGrid}>
-          {defaultCategories.map((category) => (
-            <article key={category.id} className={styles.categoryCard}>
-              <p className={styles.categoryMeta}>#{category.sortOrder}</p>
-              <h3>{category.name}</h3>
-              <p>{category.description}</p>
-              <strong>{groupedSites.get(category.name)?.length ?? 0} 个站点</strong>
-            </article>
-          ))}
-        </div>
+        <SearchBar
+          keyword={keyword}
+          resultCount={filteredSites.length}
+          totalCount={sortedSites.length}
+          onKeywordChange={setKeyword}
+        />
       </section>
 
-      <section className={styles.section}>
-        {[...groupedSites.entries()].map(([categoryName, sites]) => (
-          <article key={categoryName} className={styles.categoryBlock}>
-            <div className={styles.sectionHeader}>
-              <h2>{categoryName}</h2>
-              <p>{categoryMap.get(categoryName)?.description}</p>
+      <section className={`${styles.section} ${styles.contentLayout}`}>
+        <CategorySidebar
+          categories={defaultCategories}
+          activeCategory={activeCategory}
+          categoryCounts={categoryCounts}
+          onSelect={setActiveCategory}
+        />
+
+        <div className={styles.contentArea}>
+          <div className={styles.contentHeader}>
+            <div>
+              <p className={styles.contentMeta}>当前分类</p>
+              <h2>{activeCategory}</h2>
             </div>
-            <div className={styles.siteGrid}>
-              {sites.map((site) => (
-                <a
-                  key={site.id}
-                  className={styles.siteCard}
-                  href={site.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <div className={styles.siteCardTop}>
-                    <h3>{site.title}</h3>
-                    <span>{site.source}</span>
-                  </div>
-                  <p>{site.description}</p>
-                  <div className={styles.tagList}>
-                    {site.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </a>
-              ))}
-            </div>
-          </article>
-        ))}
+            <p className={styles.contentDescription}>
+              {activeCategory === '全部'
+                ? '正在展示所有默认技术站点。后续导入和手工新增的网站也会在这里统一管理。'
+                : defaultCategories.find((category) => category.name === activeCategory)?.description}
+            </p>
+          </div>
+
+          <SiteGrid sites={filteredSites} />
+        </div>
       </section>
     </main>
   );

@@ -1,0 +1,76 @@
+.sidebar {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: start;
+  padding: 22px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 36px rgba(132, 97, 63, 0.08);
+}
+
+.sidebarHeader h2,
+.sidebarHeader p {
+  margin: 0;
+}
+
+.sidebarHeader p {
+  margin-top: 8px;
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+.categoryButton {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 18px;
+  background: #ffffff;
+  color: #1f2937;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.categoryButton:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 118, 110, 0.22);
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.12);
+}
+
+.categoryButton span,
+.categoryButton strong {
+  font-weight: 700;
+}
+
+.categoryButton div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.categoryButton small {
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.active {
+  border-color: rgba(15, 118, 110, 0.38);
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.95), rgba(240, 249, 255, 0.92));
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    position: static;
+  }
+}
