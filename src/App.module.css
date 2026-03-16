@@ -45,6 +45,137 @@
   color: #4b5563;
 }
 
+.section {
+  max-width: 1180px;
+  margin: 32px auto 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.sectionHeader p {
+  max-width: 660px;
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.categoryCard {
+  padding: 20px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 32px rgba(132, 97, 63, 0.08);
+}
+
+.categoryCard h3,
+.siteCard h3 {
+  margin: 0;
+}
+
+.categoryCard p {
+  min-height: 72px;
+  color: #6b7280;
+  line-height: 1.65;
+}
+
+.categoryCard strong {
+  color: #0f766e;
+}
+
+.categoryMeta {
+  margin: 0 0 12px;
+  color: #9a3412;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.categoryBlock + .categoryBlock {
+  margin-top: 32px;
+}
+
+.siteGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.siteCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 220px;
+  padding: 22px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 18px 36px rgba(132, 97, 63, 0.1);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.siteCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(15, 118, 110, 0.26);
+  box-shadow: 0 22px 44px rgba(15, 118, 110, 0.14);
+}
+
+.siteCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.siteCardTop span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.siteCard p {
+  margin: 0;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.tagList span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 @media (max-width: 768px) {
   .page {
     padding: 24px 16px;
@@ -53,5 +184,10 @@
   .hero {
     padding: 28px;
     border-radius: 24px;
+  }
+
+  .sectionHeader {
+    flex-direction: column;
+    align-items: start;
   }
 }
