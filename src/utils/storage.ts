@@ -25,7 +25,9 @@ export function readAppStorage(): AppStorageSchema {
     const parsedValue = JSON.parse(rawValue) as Partial<AppStorageSchema>;
 
     return {
-      customSites: Array.isArray(parsedValue.customSites) ? parsedValue.customSites : [],
+      customSites: Array.isArray(parsedValue.customSites)
+        ? parsedValue.customSites
+        : [],
       hiddenSeedSiteIds: Array.isArray(parsedValue.hiddenSeedSiteIds)
         ? parsedValue.hiddenSeedSiteIds
         : [],

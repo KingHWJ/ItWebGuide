@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { NavSite, SiteFormInput } from '../types/nav';
 import { readAppStorage, writeAppStorage } from '../utils/storage';
-import { createSiteFromFormInput, normalizeUrl, sortSitesByTitle } from '../utils/site';
+import {
+  createSiteFromFormInput,
+  normalizeUrl,
+  sortSitesByTitle,
+} from '../utils/site';
 
 export function useNavData(seedSites: NavSite[]) {
   const [storage, setStorage] = useState(readAppStorage);
@@ -10,9 +14,16 @@ export function useNavData(seedSites: NavSite[]) {
     writeAppStorage(storage);
   }, [storage]);
 
-  const visibleSeedSites = seedSites.filter((site) => !storage.hiddenSeedSiteIds.includes(site.id));
-  const hiddenSeedSites = seedSites.filter((site) => storage.hiddenSeedSiteIds.includes(site.id));
-  const allSites = sortSitesByTitle([...visibleSeedSites, ...storage.customSites]);
+  const visibleSeedSites = seedSites.filter(
+    (site) => !storage.hiddenSeedSiteIds.includes(site.id),
+  );
+  const hiddenSeedSites = seedSites.filter((site) =>
+    storage.hiddenSeedSiteIds.includes(site.id),
+  );
+  const allSites = sortSitesByTitle([
+    ...visibleSeedSites,
+    ...storage.customSites,
+  ]);
 
   function createManualSite(siteFormInput: SiteFormInput) {
     setStorage((currentStorage) => ({
@@ -44,7 +55,9 @@ export function useNavData(seedSites: NavSite[]) {
   function deleteCustomSite(siteId: string) {
     setStorage((currentStorage) => ({
       ...currentStorage,
-      customSites: currentStorage.customSites.filter((site) => site.id !== siteId),
+      customSites: currentStorage.customSites.filter(
+        (site) => site.id !== siteId,
+      ),
     }));
   }
 
@@ -60,21 +73,27 @@ export function useNavData(seedSites: NavSite[]) {
   function restoreSeedSite(siteId: string) {
     setStorage((currentStorage) => ({
       ...currentStorage,
-      hiddenSeedSiteIds: currentStorage.hiddenSeedSiteIds.filter((id) => id !== siteId),
+      hiddenSeedSiteIds: currentStorage.hiddenSeedSiteIds.filter(
+        (id) => id !== siteId,
+      ),
     }));
   }
 
   function importSites(importedSites: NavSite[]) {
     setStorage((currentStorage) => {
       const existingUrlSet = new Set(
-        [...seedSites, ...currentStorage.customSites].map((site) => normalizeUrl(site.url)),
+        [...seedSites, ...currentStorage.customSites].map((site) =>
+          normalizeUrl(site.url),
+        ),
       );
 
       return {
         ...currentStorage,
         customSites: [
           ...currentStorage.customSites,
-          ...importedSites.filter((site) => !existingUrlSet.has(normalizeUrl(site.url))),
+          ...importedSites.filter(
+            (site) => !existingUrlSet.has(normalizeUrl(site.url)),
+          ),
         ],
       };
     });

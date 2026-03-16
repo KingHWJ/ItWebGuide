@@ -35,7 +35,8 @@ function App() {
   const categoryList = createCategoryList(defaultCategories, sortedSites);
   const categoryCounts = createCategoryCountMap(sortedSites);
   const filteredSites = sortedSites.filter((site) => {
-    const matchesCategory = activeCategory === '全部' || site.category === activeCategory;
+    const matchesCategory =
+      activeCategory === '全部' || site.category === activeCategory;
     return matchesCategory && siteMatchesKeyword(site, deferredKeyword);
   });
 
@@ -56,7 +57,9 @@ function App() {
           totalCount={sortedSites.length}
           isManagePanelOpen={isManagePanelOpen}
           onKeywordChange={setKeyword}
-          onToggleManagePanel={() => setIsManagePanelOpen((currentState) => !currentState)}
+          onToggleManagePanel={() =>
+            setIsManagePanelOpen((currentState) => !currentState)
+          }
         />
       </section>
 
@@ -95,7 +98,9 @@ function App() {
             <p className={styles.contentDescription}>
               {activeCategory === '全部'
                 ? '正在展示默认站点与个人站点的合并结果。默认数据跟随仓库维护，个人数据保存在浏览器本地。'
-                : categoryList.find((category) => category.name === activeCategory)?.description}
+                : categoryList.find(
+                    (category) => category.name === activeCategory,
+                  )?.description}
             </p>
           </div>
 

@@ -14,7 +14,10 @@ function CategorySidebar({
   categoryCounts,
   onSelect,
 }: CategorySidebarProps) {
-  const allCount = [...categoryCounts.values()].reduce((sum, count) => sum + count, 0);
+  const allCount = [...categoryCounts.values()].reduce(
+    (sum, count) => sum + count,
+    0,
+  );
 
   return (
     <aside className={styles.sidebar}>

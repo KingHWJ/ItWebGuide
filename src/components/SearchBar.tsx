@@ -42,7 +42,11 @@ function SearchBar({
           <strong>{resultCount}</strong>
           <span>/ {totalCount} 个站点匹配当前条件</span>
         </div>
-        <button type="button" className={styles.manageButton} onClick={onToggleManagePanel}>
+        <button
+          type="button"
+          className={styles.manageButton}
+          onClick={onToggleManagePanel}
+        >
           {isManagePanelOpen ? '收起管理面板' : '打开管理面板'}
         </button>
       </div>

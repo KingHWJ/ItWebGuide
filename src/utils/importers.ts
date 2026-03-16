@@ -14,7 +14,10 @@ export interface ImportPreviewData {
   result: ImportResult;
 }
 
-export function parseImportContent(fileName: string, content: string): ParsedImportData {
+export function parseImportContent(
+  fileName: string,
+  content: string,
+): ParsedImportData {
   const normalizedFileName = fileName.toLowerCase();
 
   if (normalizedFileName.endsWith('.json')) {
@@ -36,7 +39,9 @@ export function createImportPreview(
   existingSites: NavSite[],
   parsedImportData: ParsedImportData,
 ): ImportPreviewData {
-  const existingUrlSet = new Set(existingSites.map((site) => normalizeUrl(site.url)));
+  const existingUrlSet = new Set(
+    existingSites.map((site) => normalizeUrl(site.url)),
+  );
   const importUrlSet = new Set<string>();
   const uniqueSites: NavSite[] = [];
   let duplicated = 0;
@@ -74,7 +79,9 @@ export function parseBookmarkHtml(bookmarkHtml: string): ParsedImportData {
   const errors: string[] = [];
 
   anchorElements.forEach((anchorElement, index) => {
-    const title = anchorElement.textContent?.trim() || anchorElement.getAttribute('title')?.trim();
+    const title =
+      anchorElement.textContent?.trim() ||
+      anchorElement.getAttribute('title')?.trim();
     const url = anchorElement.getAttribute('href')?.trim();
 
     if (!title || !url) {
@@ -139,7 +146,9 @@ export function parseCustomJson(jsonContent: string): ParsedImportData {
     const title = typeof item.title === 'string' ? item.title.trim() : '';
     const url = typeof item.url === 'string' ? item.url.trim() : '';
     const category =
-      typeof item.category === 'string' && item.category.trim() ? item.category.trim() : '未分类';
+      typeof item.category === 'string' && item.category.trim()
+        ? item.category.trim()
+        : '未分类';
     const description =
       typeof item.description === 'string' && item.description.trim()
         ? item.description.trim()
@@ -192,7 +201,7 @@ function inferBookmarkCategory(anchorElement: Element): string {
       const titleElement =
         previousElement?.tagName.toLowerCase() === 'h3'
           ? previousElement
-          : previousElement?.querySelector('h3') ?? null;
+          : (previousElement?.querySelector('h3') ?? null);
 
       if (titleElement?.textContent?.trim()) {
         return titleElement.textContent.trim();
@@ -207,7 +216,9 @@ function inferBookmarkCategory(anchorElement: Element): string {
 
 function normalizeJsonTags(tags: unknown): string[] {
   if (Array.isArray(tags)) {
-    return tags.filter((tag): tag is string => typeof tag === 'string').map((tag) => tag.trim());
+    return tags
+      .filter((tag): tag is string => typeof tag === 'string')
+      .map((tag) => tag.trim());
   }
 
   if (typeof tags === 'string') {

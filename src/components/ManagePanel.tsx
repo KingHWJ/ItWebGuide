@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { NavCategory, NavSite, SiteFormInput } from '../types/nav';
-import { createImportPreview, parseImportContent, type ImportPreviewData } from '../utils/importers';
+import {
+  createImportPreview,
+  parseImportContent,
+  type ImportPreviewData,
+} from '../utils/importers';
 import styles from './ManagePanel.module.css';
 
 const emptyFormState = {
@@ -41,8 +45,12 @@ function ManagePanel({
   const [formState, setFormState] = useState(emptyFormState);
   const [editingSiteId, setEditingSiteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
-  const [selectedImportFile, setSelectedImportFile] = useState<File | null>(null);
-  const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
+  const [selectedImportFile, setSelectedImportFile] = useState<File | null>(
+    null,
+  );
+  const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(
+    null,
+  );
   const [importMessage, setImportMessage] = useState('');
 
   useEffect(() => {
@@ -130,7 +138,10 @@ function ManagePanel({
 
     try {
       const fileContent = await selectedImportFile.text();
-      const parsedImportData = parseImportContent(selectedImportFile.name, fileContent);
+      const parsedImportData = parseImportContent(
+        selectedImportFile.name,
+        fileContent,
+      );
       const previewData = createImportPreview(allSites, parsedImportData);
       setImportPreview(previewData);
       setImportMessage(
@@ -139,7 +150,9 @@ function ManagePanel({
     } catch (error) {
       setImportPreview(null);
       setImportMessage(
-        error instanceof Error ? error.message : '文件解析失败，请检查导入文件格式。',
+        error instanceof Error
+          ? error.message
+          : '文件解析失败，请检查导入文件格式。',
       );
     }
   }
@@ -151,14 +164,18 @@ function ManagePanel({
     }
 
     onImportSites(importPreview.sites);
-    setImportMessage(`导入完成，本次写入 ${importPreview.result.imported} 条站点。`);
+    setImportMessage(
+      `导入完成，本次写入 ${importPreview.result.imported} 条站点。`,
+    );
     setSelectedImportFile(null);
     setImportPreview(null);
   }
 
   function handleExportAllSites() {
     const exportData = JSON.stringify(allSites, null, 2);
-    const fileBlob = new Blob([exportData], { type: 'application/json;charset=utf-8' });
+    const fileBlob = new Blob([exportData], {
+      type: 'application/json;charset=utf-8',
+    });
     const downloadUrl = window.URL.createObjectURL(fileBlob);
     const anchorElement = document.createElement('a');
     anchorElement.href = downloadUrl;
@@ -184,7 +201,11 @@ function ManagePanel({
           <div className={styles.formHeader}>
             <h3>{editingSiteId ? '编辑个人站点' : '新增个人站点'}</h3>
             {editingSiteId ? (
-              <button type="button" className={styles.ghostButton} onClick={resetForm}>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={resetForm}
+              >
                 取消编辑
               </button>
             ) : null}
@@ -194,7 +215,9 @@ function ManagePanel({
             <span>站点标题</span>
             <input
               value={formState.title}
-              onChange={(event) => handleFieldChange('title', event.target.value)}
+              onChange={(event) =>
+                handleFieldChange('title', event.target.value)
+              }
               placeholder="例如：Java 17 API"
             />
           </label>
@@ -213,7 +236,9 @@ function ManagePanel({
             <input
               list="category-options"
               value={formState.category}
-              onChange={(event) => handleFieldChange('category', event.target.value)}
+              onChange={(event) =>
+                handleFieldChange('category', event.target.value)
+              }
               placeholder="例如：前端与文档"
             />
             <datalist id="category-options">
@@ -227,7 +252,9 @@ function ManagePanel({
             <span>标签</span>
             <input
               value={formState.tags}
-              onChange={(event) => handleFieldChange('tags', event.target.value)}
+              onChange={(event) =>
+                handleFieldChange('tags', event.target.value)
+              }
               placeholder="使用英文逗号分隔，例如：React, Hooks, 文档"
             />
           </label>
@@ -237,12 +264,16 @@ function ManagePanel({
             <textarea
               rows={4}
               value={formState.description}
-              onChange={(event) => handleFieldChange('description', event.target.value)}
+              onChange={(event) =>
+                handleFieldChange('description', event.target.value)
+              }
               placeholder="简单说明这个网站适合在什么场景下使用"
             />
           </label>
 
-          {errorMessage ? <p className={styles.errorMessage}>{errorMessage}</p> : null}
+          {errorMessage ? (
+            <p className={styles.errorMessage}>{errorMessage}</p>
+          ) : null}
 
           <button type="submit" className={styles.primaryButton}>
             {editingSiteId ? '保存修改' : '新增站点'}
@@ -266,31 +297,49 @@ function ManagePanel({
                     const nextFile = event.target.files?.[0] ?? null;
                     setSelectedImportFile(nextFile);
                     setImportPreview(null);
-                    setImportMessage(nextFile ? `已选择文件：${nextFile.name}` : '');
+                    setImportMessage(
+                      nextFile ? `已选择文件：${nextFile.name}` : '',
+                    );
                   }}
                 />
               </label>
 
               <div className={styles.itemActions}>
-                <button type="button" className={styles.ghostButton} onClick={handlePreviewImport}>
+                <button
+                  type="button"
+                  className={styles.ghostButton}
+                  onClick={handlePreviewImport}
+                >
                   解析并预览
                 </button>
-                <button type="button" className={styles.primaryButton} onClick={handleConfirmImport}>
+                <button
+                  type="button"
+                  className={styles.primaryButton}
+                  onClick={handleConfirmImport}
+                >
                   确认导入
                 </button>
-                <button type="button" className={styles.ghostButton} onClick={handleExportAllSites}>
+                <button
+                  type="button"
+                  className={styles.ghostButton}
+                  onClick={handleExportAllSites}
+                >
                   导出 JSON
                 </button>
               </div>
             </div>
 
-            {importMessage ? <p className={styles.tipText}>{importMessage}</p> : null}
+            {importMessage ? (
+              <p className={styles.tipText}>{importMessage}</p>
+            ) : null}
 
             {importPreview ? (
               <div className={styles.previewCard}>
                 <p>
-                  预览结果：总计 {importPreview.result.total} 条，可导入 {importPreview.result.imported} 条，
-                  重复 {importPreview.result.duplicated} 条，非法 {importPreview.result.invalid} 条。
+                  预览结果：总计 {importPreview.result.total} 条，可导入{' '}
+                  {importPreview.result.imported} 条， 重复{' '}
+                  {importPreview.result.duplicated} 条，非法{' '}
+                  {importPreview.result.invalid} 条。
                 </p>
                 {importPreview.result.errors.length > 0 ? (
                   <ul className={styles.errorList}>
@@ -310,7 +359,9 @@ function ManagePanel({
             </div>
 
             {customSites.length === 0 ? (
-              <p className={styles.emptyHint}>这里会展示你手工新增或后续导入的站点。</p>
+              <p className={styles.emptyHint}>
+                这里会展示你手工新增或后续导入的站点。
+              </p>
             ) : (
               <div className={styles.itemList}>
                 {customSites.map((site) => (
@@ -373,7 +424,9 @@ function ManagePanel({
             </div>
 
             {hiddenSeedSites.length === 0 ? (
-              <p className={styles.emptyHint}>隐藏后的默认站点会出现在这里，随时可以恢复显示。</p>
+              <p className={styles.emptyHint}>
+                隐藏后的默认站点会出现在这里，随时可以恢复显示。
+              </p>
             ) : (
               <div className={styles.itemList}>
                 {hiddenSeedSites.map((site) => (

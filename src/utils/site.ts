@@ -1,6 +1,13 @@
-import type { NavCategory, NavSite, NavSiteSource, SiteFormInput } from '../types/nav';
+import type {
+  NavCategory,
+  NavSite,
+  NavSiteSource,
+  SiteFormInput,
+} from '../types/nav';
 
-export function buildCategoryMap(categories: NavCategory[]): Map<string, NavCategory> {
+export function buildCategoryMap(
+  categories: NavCategory[],
+): Map<string, NavCategory> {
   return new Map(categories.map((category) => [category.name, category]));
 }
 
@@ -17,12 +24,17 @@ export function groupSitesByCategory(sites: NavSite[]): Map<string, NavSite[]> {
 }
 
 export function sortSitesByTitle(sites: NavSite[]): NavSite[] {
-  return [...sites].sort((left, right) => left.title.localeCompare(right.title, 'zh-CN'));
+  return [...sites].sort((left, right) =>
+    left.title.localeCompare(right.title, 'zh-CN'),
+  );
 }
 
 export function createCategoryCountMap(sites: NavSite[]): Map<string, number> {
   return sites.reduce((categoryCountMap, site) => {
-    categoryCountMap.set(site.category, (categoryCountMap.get(site.category) ?? 0) + 1);
+    categoryCountMap.set(
+      site.category,
+      (categoryCountMap.get(site.category) ?? 0) + 1,
+    );
     return categoryCountMap;
   }, new Map<string, number>());
 }
@@ -90,8 +102,13 @@ export function normalizeUrl(url: string): string {
   return parsedUrl.toString().replace(/\/$/, '');
 }
 
-export function createCategoryList(defaultCategories: NavCategory[], sites: NavSite[]): NavCategory[] {
-  const categoryMap = new Map(defaultCategories.map((category) => [category.name, category]));
+export function createCategoryList(
+  defaultCategories: NavCategory[],
+  sites: NavSite[],
+): NavCategory[] {
+  const categoryMap = new Map(
+    defaultCategories.map((category) => [category.name, category]),
+  );
 
   sites.forEach((site) => {
     if (!categoryMap.has(site.category)) {
@@ -104,11 +121,13 @@ export function createCategoryList(defaultCategories: NavCategory[], sites: NavS
     }
   });
 
-  return [...categoryMap.values()].sort((left, right) => left.sortOrder - right.sortOrder);
+  return [...categoryMap.values()].sort(
+    (left, right) => left.sortOrder - right.sortOrder,
+  );
 }
 
 function createSiteId(title: string): string {
-  return `${slugify(title)}-${Date.now()}`;
+  return `${slugify(title)}-${createUniqueSuffix()}`;
 }
 
 function createCategoryId(categoryName: string): string {
@@ -121,4 +140,15 @@ function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+function createUniqueSuffix(): string {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.randomUUID === 'function'
+  ) {
+    return crypto.randomUUID().slice(0, 8);
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
