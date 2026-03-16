@@ -43,3 +43,11 @@ export interface AppStorageSchema {
   customSites: NavSite[];
   hiddenSeedSiteIds: string[];
 }
+
+export interface SiteFormInput {
+  title: string;
+  url: string;
+  category: string;
+  tags: string[];
+  description: string;
+}

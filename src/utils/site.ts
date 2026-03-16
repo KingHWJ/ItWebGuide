@@ -1,4 +1,4 @@
-import type { NavCategory, NavSite } from '../types/nav';
+import type { NavCategory, NavSite, NavSiteSource, SiteFormInput } from '../types/nav';
 
 export function buildCategoryMap(categories: NavCategory[]): Map<string, NavCategory> {
   return new Map(categories.map((category) => [category.name, category]));
@@ -46,4 +46,60 @@ export function siteMatchesKeyword(site: NavSite, keyword: string): boolean {
   ].map((item) => item.toLowerCase());
 
   return searchableParts.some((item) => item.includes(normalizedKeyword));
+}
+
+export function createSiteFromFormInput(
+  siteFormInput: SiteFormInput,
+  options: {
+    source: NavSiteSource;
+    id?: string;
+    createdAt?: string;
+  },
+): NavSite {
+  const now = new Date().toISOString();
+
+  return {
+    id: options.id ?? createSiteId(siteFormInput.title),
+    title: siteFormInput.title.trim(),
+    url: siteFormInput.url.trim(),
+    category: siteFormInput.category.trim(),
+    tags: siteFormInput.tags.map((tag) => tag.trim()).filter(Boolean),
+    description: siteFormInput.description.trim(),
+    source: options.source,
+    createdAt: options.createdAt ?? now,
+    updatedAt: now,
+  };
+}
+
+export function createCategoryList(defaultCategories: NavCategory[], sites: NavSite[]): NavCategory[] {
+  const categoryMap = new Map(defaultCategories.map((category) => [category.name, category]));
+
+  sites.forEach((site) => {
+    if (!categoryMap.has(site.category)) {
+      categoryMap.set(site.category, {
+        id: createCategoryId(site.category),
+        name: site.category,
+        sortOrder: defaultCategories.length + categoryMap.size,
+        description: '由个人手工维护或导入生成的自定义分类。',
+      });
+    }
+  });
+
+  return [...categoryMap.values()].sort((left, right) => left.sortOrder - right.sortOrder);
+}
+
+function createSiteId(title: string): string {
+  return `${slugify(title)}-${Date.now()}`;
+}
+
+function createCategoryId(categoryName: string): string {
+  return slugify(categoryName);
+}
+
+function slugify(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }

@@ -4,10 +4,19 @@ interface SearchBarProps {
   keyword: string;
   resultCount: number;
   totalCount: number;
+  isManagePanelOpen: boolean;
   onKeywordChange: (value: string) => void;
+  onToggleManagePanel: () => void;
 }
 
-function SearchBar({ keyword, resultCount, totalCount, onKeywordChange }: SearchBarProps) {
+function SearchBar({
+  keyword,
+  resultCount,
+  totalCount,
+  isManagePanelOpen,
+  onKeywordChange,
+  onToggleManagePanel,
+}: SearchBarProps) {
   return (
     <section className={styles.panel}>
       <div>
@@ -29,8 +38,13 @@ function SearchBar({ keyword, resultCount, totalCount, onKeywordChange }: Search
       </label>
 
       <div className={styles.stats}>
-        <strong>{resultCount}</strong>
-        <span>/ {totalCount} 个站点匹配当前条件</span>
+        <div>
+          <strong>{resultCount}</strong>
+          <span>/ {totalCount} 个站点匹配当前条件</span>
+        </div>
+        <button type="button" className={styles.manageButton} onClick={onToggleManagePanel}>
+          {isManagePanelOpen ? '收起管理面板' : '打开管理面板'}
+        </button>
       </div>
     </section>
   );
