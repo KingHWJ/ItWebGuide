@@ -13,10 +13,14 @@ import {
   sortSitesByTitle,
 } from './utils/site';
 
+type ManagePanelSection = 'form' | 'import' | 'manage';
+
 function App() {
   const [keyword, setKeyword] = useState('');
   const [activeCategory, setActiveCategory] = useState('全部');
   const [isManagePanelOpen, setIsManagePanelOpen] = useState(false);
+  const [activeManageSection, setActiveManageSection] =
+    useState<ManagePanelSection>('manage');
   const deferredKeyword = useDeferredValue(keyword);
   const {
     allSites,
@@ -25,6 +29,7 @@ function App() {
     hiddenSeedSites,
     createManualSite,
     updateCustomSite,
+    editSeedSite,
     deleteCustomSite,
     hideSeedSite,
     restoreSeedSite,
@@ -39,6 +44,11 @@ function App() {
       activeCategory === '全部' || site.category === activeCategory;
     return matchesCategory && siteMatchesKeyword(site, deferredKeyword);
   });
+
+  function openManagePanel(section: ManagePanelSection) {
+    setActiveManageSection(section);
+    setIsManagePanelOpen(true);
+  }
 
   return (
     <main className={styles.page}>
@@ -57,9 +67,15 @@ function App() {
           totalCount={sortedSites.length}
           isManagePanelOpen={isManagePanelOpen}
           onKeywordChange={setKeyword}
-          onToggleManagePanel={() =>
-            setIsManagePanelOpen((currentState) => !currentState)
-          }
+          onOpenImportPanel={() => openManagePanel('import')}
+          onToggleManagePanel={() => {
+            if (isManagePanelOpen) {
+              setIsManagePanelOpen(false);
+              return;
+            }
+
+            openManagePanel('manage');
+          }}
         />
       </section>
 
@@ -67,12 +83,15 @@ function App() {
         <section className={styles.section}>
           <ManagePanel
             categories={categoryList}
+            activeSection={activeManageSection}
             allSites={sortedSites}
             customSites={customSites}
             hiddenSeedSites={hiddenSeedSites}
             visibleSeedSites={visibleSeedSites}
+            onSectionChange={setActiveManageSection}
             onCreateManualSite={createManualSite}
             onUpdateCustomSite={updateCustomSite}
+            onEditSeedSite={editSeedSite}
             onDeleteCustomSite={deleteCustomSite}
             onHideSeedSite={hideSeedSite}
             onRestoreSeedSite={restoreSeedSite}

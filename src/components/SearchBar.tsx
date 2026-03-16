@@ -7,6 +7,7 @@ interface SearchBarProps {
   isManagePanelOpen: boolean;
   onKeywordChange: (value: string) => void;
   onToggleManagePanel: () => void;
+  onOpenImportPanel: () => void;
 }
 
 function SearchBar({
@@ -16,14 +17,15 @@ function SearchBar({
   isManagePanelOpen,
   onKeywordChange,
   onToggleManagePanel,
+  onOpenImportPanel,
 }: SearchBarProps) {
   return (
     <section className={styles.panel}>
-      <div>
+      <div className={styles.content}>
         <p className={styles.kicker}>快速查找</p>
-        <h2>从一个页面直达常用技术站点</h2>
+        <h2>更快打开常用技术站点</h2>
         <p className={styles.description}>
-          支持按站点标题、域名、分类、标签和简介搜索。后续这里还会继续接入导入、编辑和导出能力。
+          支持按站点标题、域名、分类、标签和简介搜索，也可以直接从这里进入导入和站点管理。
         </p>
       </div>
 
@@ -38,17 +40,26 @@ function SearchBar({
       </label>
 
       <div className={styles.stats}>
-        <div>
+        <div className={styles.count}>
           <strong>{resultCount}</strong>
           <span>/ {totalCount} 个站点匹配当前条件</span>
         </div>
-        <button
-          type="button"
-          className={styles.manageButton}
-          onClick={onToggleManagePanel}
-        >
-          {isManagePanelOpen ? '收起管理面板' : '打开管理面板'}
-        </button>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={onOpenImportPanel}
+          >
+            导入站点
+          </button>
+          <button
+            type="button"
+            className={styles.manageButton}
+            onClick={onToggleManagePanel}
+          >
+            {isManagePanelOpen ? '收起管理面板' : '站点管理'}
+          </button>
+        </div>
       </div>
     </section>
   );
