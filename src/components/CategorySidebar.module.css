@@ -12,9 +12,22 @@
   box-shadow: 0 18px 36px rgba(132, 97, 63, 0.08);
 }
 
+.sidebarKicker {
+  margin: 0 0 8px;
+  color: #8b5e34;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .sidebarHeader h2,
 .sidebarHeader p {
   margin: 0;
+}
+
+.sidebarHeader h2 {
+  font-size: 1.2rem;
 }
 
 .sidebarHeader p {
@@ -57,6 +70,25 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.categoryButton span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.categoryButton em {
+  display: inline-flex;
+  min-width: 28px;
+  justify-content: center;
+  padding: 5px 0;
+  border-radius: 999px;
+  background: rgba(31, 41, 55, 0.06);
+  color: #8b5e34;
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
 }
 
 .categoryButton small {

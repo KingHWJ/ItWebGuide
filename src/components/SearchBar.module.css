@@ -17,6 +17,8 @@
 
 .content {
   align-self: center;
+  display: flex;
+  flex-direction: column;
 }
 
 .kicker {
@@ -41,11 +43,31 @@
   line-height: 1.65;
 }
 
+.quickPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.quickPill {
+  padding: 8px 12px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.76);
+  color: #5b4636;
+  cursor: pointer;
+}
+
 .searchBox {
   display: flex;
   flex-direction: column;
   gap: 8px;
   justify-content: center;
+  padding: 16px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.58);
 }
 
 .searchBox span {
@@ -73,6 +95,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 20px;
+  background: rgba(31, 41, 55, 0.03);
   color: #6b7280;
 }
 
@@ -103,6 +129,7 @@
 .secondaryButton {
   background: rgba(15, 118, 110, 0.08);
   color: #0f766e;
+  border-color: rgba(15, 118, 110, 0.16);
 }
 
 .manageButton {

@@ -76,13 +76,62 @@ describe('App', () => {
     await user.type(screen.getByLabelText('简介'), '本地覆盖后的 PDAI 入口');
     await user.click(screen.getByRole('button', { name: '保存修改' }));
 
-    expect(screen.getByRole('link', { name: /PDAI 精选/i })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /^PDAI$/i })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /PDAI 精选/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /^PDAI$/i }),
+    ).not.toBeInTheDocument();
 
     const storedValue = JSON.parse(
       window.localStorage.getItem(APP_STORAGE_KEY) ?? '{}',
     );
     expect(storedValue.hiddenSeedSiteIds).toContain('pdai-tech');
     expect(storedValue.customSites[0].source).toBe('edited-seed');
+  });
+
+  it('supports selecting multiple custom sites and deleting them in bulk', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '站点管理' }));
+    await user.click(screen.getByRole('button', { name: '手工维护' }));
+
+    await user.type(screen.getByLabelText('站点标题'), '站点一');
+    await user.type(
+      screen.getByLabelText('站点网址'),
+      'https://example.com/one',
+    );
+    await user.type(screen.getByLabelText('分类'), '前端与文档');
+    await user.type(screen.getByLabelText('标签'), '示例');
+    await user.type(screen.getByLabelText('简介'), '第一个示例站点');
+    await user.click(screen.getByRole('button', { name: '新增站点' }));
+
+    await user.click(screen.getByRole('button', { name: '手工维护' }));
+    await user.type(screen.getByLabelText('站点标题'), '站点二');
+    await user.type(
+      screen.getByLabelText('站点网址'),
+      'https://example.com/two',
+    );
+    await user.type(screen.getByLabelText('分类'), '前端与文档');
+    await user.type(screen.getByLabelText('标签'), '示例');
+    await user.type(screen.getByLabelText('简介'), '第二个示例站点');
+    await user.click(screen.getByRole('button', { name: '新增站点' }));
+
+    await user.click(screen.getByRole('checkbox', { name: '选择站点 站点一' }));
+    await user.click(screen.getByRole('checkbox', { name: '选择站点 站点二' }));
+    await user.click(screen.getByRole('button', { name: '批量删除' }));
+
+    expect(
+      screen.queryByRole('link', { name: /站点一/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /站点二/i }),
+    ).not.toBeInTheDocument();
+
+    const storedValue = JSON.parse(
+      window.localStorage.getItem(APP_STORAGE_KEY) ?? '{}',
+    );
+    expect(storedValue.customSites).toHaveLength(0);
   });
 });
