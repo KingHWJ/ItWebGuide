@@ -22,7 +22,8 @@ function CategorySidebar({
   return (
     <aside className={styles.sidebar}>
       <div className={styles.sidebarHeader}>
-        <h2>分类</h2>
+        <p className={styles.sidebarKicker}>分类导航</p>
+        <h2>按主题切换工作视角</h2>
         <p>点击分类快速聚焦你当前想看的知识范围。</p>
       </div>
 
@@ -31,11 +32,14 @@ function CategorySidebar({
         className={`${styles.categoryButton} ${activeCategory === '全部' ? styles.active : ''}`}
         onClick={() => onSelect('全部')}
       >
-        <span>全部</span>
+        <div>
+          <span>全部</span>
+          <small>浏览所有已整理的技术入口</small>
+        </div>
         <strong>{allCount}</strong>
       </button>
 
-      {categories.map((category) => (
+      {categories.map((category, index) => (
         <button
           key={category.id}
           type="button"
@@ -43,7 +47,10 @@ function CategorySidebar({
           onClick={() => onSelect(category.name)}
         >
           <div>
-            <span>{category.name}</span>
+            <span>
+              <em>{String(index + 1).padStart(2, '0')}</em>
+              {category.name}
+            </span>
             <small>{category.description}</small>
           </div>
           <strong>{categoryCounts.get(category.name) ?? 0}</strong>
