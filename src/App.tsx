@@ -44,6 +44,23 @@ function App() {
       activeCategory === '全部' || site.category === activeCategory;
     return matchesCategory && siteMatchesKeyword(site, deferredKeyword);
   });
+  const workspaceStats = [
+    {
+      label: '站点总数',
+      value: sortedSites.length,
+      description: '默认站点和本地个人站点统一展示',
+    },
+    {
+      label: '分类数量',
+      value: categoryList.length,
+      description: '按学习主题和使用场景快速聚焦',
+    },
+    {
+      label: '个人维护',
+      value: customSites.length,
+      description: '包含手工新增、导入和本地覆盖内容',
+    },
+  ];
 
   function openManagePanel(section: ManagePanelSection) {
     setActiveManageSection(section);
@@ -53,11 +70,28 @@ function App() {
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
-        <p className={styles.badge}>IT Web Guide</p>
-        <h1>个人技术导航站</h1>
-        <p className={styles.description}>
-          面向你个人日常使用的技术导航首页。先在一个页面里集中管理常用技术站点，后续再逐步接入导入、编辑、去重和本地存储。
-        </p>
+        <div className={styles.heroIntro}>
+          <p className={styles.badge}>IT Web Guide</p>
+          <h1>你的个人技术工作台</h1>
+          <p className={styles.description}>
+            把常用技术站点、官方文档和个人收藏压缩到一个有秩序的界面里。首屏优先查找和跳转，管理动作放在一层可达的位置。
+          </p>
+          <div className={styles.heroMeta}>
+            <span>本地优先</span>
+            <span>支持书签导入</span>
+            <span>持续小步维护</span>
+          </div>
+        </div>
+
+        <div className={styles.heroStats}>
+          {workspaceStats.map((stat) => (
+            <article key={stat.label} className={styles.statCard}>
+              <p>{stat.label}</p>
+              <strong>{stat.value}</strong>
+              <span>{stat.description}</span>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className={styles.section}>

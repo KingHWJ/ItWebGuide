@@ -19,14 +19,28 @@ function SearchBar({
   onToggleManagePanel,
   onOpenImportPanel,
 }: SearchBarProps) {
+  const suggestedKeywords = ['Flink', 'Java', '前端', '官方文档'];
+
   return (
     <section className={styles.panel}>
       <div className={styles.content}>
         <p className={styles.kicker}>快速查找</p>
-        <h2>更快打开常用技术站点</h2>
+        <h2>搜索、导入、管理都在这一层</h2>
         <p className={styles.description}>
-          支持按站点标题、域名、分类、标签和简介搜索，也可以直接从这里进入导入和站点管理。
+          先搜索，再筛选，再进入管理。把高频动作集中在同一个工作台，减少切换成本。
         </p>
+        <div className={styles.quickPills}>
+          {suggestedKeywords.map((suggestedKeyword) => (
+            <button
+              key={suggestedKeyword}
+              type="button"
+              className={styles.quickPill}
+              onClick={() => onKeywordChange(suggestedKeyword)}
+            >
+              试试 {suggestedKeyword}
+            </button>
+          ))}
+        </div>
       </div>
 
       <label className={styles.searchBox}>
