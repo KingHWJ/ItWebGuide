@@ -31,6 +31,7 @@ function App() {
     updateCustomSite,
     editSeedSite,
     deleteCustomSite,
+    bulkDeleteCustomSites,
     hideSeedSite,
     restoreSeedSite,
     importSites,
@@ -127,6 +128,7 @@ function App() {
             onUpdateCustomSite={updateCustomSite}
             onEditSeedSite={editSeedSite}
             onDeleteCustomSite={deleteCustomSite}
+            onBulkDeleteCustomSites={bulkDeleteCustomSites}
             onHideSeedSite={hideSeedSite}
             onRestoreSeedSite={restoreSeedSite}
             onImportSites={importSites}

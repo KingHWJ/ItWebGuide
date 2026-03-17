@@ -107,6 +107,33 @@ export function useNavData(seedSites: NavSite[]) {
     });
   }
 
+  /**
+   * 批量删除只作用于个人站点存储层。
+   * 如果删除的是默认站点覆盖项，需要顺带恢复原始种子站点的显示。
+   */
+  function bulkDeleteCustomSites(siteIds: string[]) {
+    const siteIdSet = new Set(siteIds);
+
+    setStorage((currentStorage) => {
+      const deletedSites = currentStorage.customSites.filter((site) =>
+        siteIdSet.has(site.id),
+      );
+      const editedSeedSiteIds = deletedSites
+        .filter((site) => site.source === 'edited-seed')
+        .map((site) => site.id);
+
+      return {
+        ...currentStorage,
+        customSites: currentStorage.customSites.filter(
+          (site) => !siteIdSet.has(site.id),
+        ),
+        hiddenSeedSiteIds: currentStorage.hiddenSeedSiteIds.filter(
+          (id) => !editedSeedSiteIds.includes(id),
+        ),
+      };
+    });
+  }
+
   function hideSeedSite(siteId: string) {
     setStorage((currentStorage) => ({
       ...currentStorage,
@@ -154,6 +181,7 @@ export function useNavData(seedSites: NavSite[]) {
     updateCustomSite,
     editSeedSite,
     deleteCustomSite,
+    bulkDeleteCustomSites,
     hideSeedSite,
     restoreSeedSite,
     importSites,

@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react';
-import type {
-  NavCategory,
-  NavSite,
-  SiteFormInput,
-} from '../types/nav';
+import type { NavCategory, NavSite, SiteFormInput } from '../types/nav';
 import {
   createImportPreview,
   parseImportContent,
@@ -21,12 +17,10 @@ const emptyFormState = {
 
 type ManagePanelSection = 'form' | 'import' | 'manage';
 
-type EditingTarget =
-  | {
-      siteId: string;
-      siteType: 'custom' | 'seed';
-    }
-  | null;
+type EditingTarget = {
+  siteId: string;
+  siteType: 'custom' | 'seed';
+} | null;
 
 interface ManagePanelProps {
   categories: NavCategory[];
@@ -40,6 +34,7 @@ interface ManagePanelProps {
   onUpdateCustomSite: (siteId: string, siteFormInput: SiteFormInput) => void;
   onEditSeedSite: (siteId: string, siteFormInput: SiteFormInput) => void;
   onDeleteCustomSite: (siteId: string) => void;
+  onBulkDeleteCustomSites: (siteIds: string[]) => void;
   onHideSeedSite: (siteId: string) => void;
   onRestoreSeedSite: (siteId: string) => void;
   onImportSites: (sites: NavSite[]) => void;
@@ -57,6 +52,7 @@ function ManagePanel({
   onUpdateCustomSite,
   onEditSeedSite,
   onDeleteCustomSite,
+  onBulkDeleteCustomSites,
   onHideSeedSite,
   onRestoreSeedSite,
   onImportSites,
@@ -71,6 +67,9 @@ function ManagePanel({
     null,
   );
   const [importMessage, setImportMessage] = useState('');
+  const [selectedCustomSiteIds, setSelectedCustomSiteIds] = useState<string[]>(
+    [],
+  );
 
   useEffect(() => {
     if (!editingTarget) {
@@ -98,6 +97,14 @@ function ManagePanel({
       description: editingSite.description,
     });
   }, [editingTarget, visibleSeedSites, customSites]);
+
+  useEffect(() => {
+    setSelectedCustomSiteIds((currentSelectedSiteIds) =>
+      currentSelectedSiteIds.filter((siteId) =>
+        customSites.some((site) => site.id === siteId),
+      ),
+    );
+  }, [customSites]);
 
   function handleFieldChange(field: keyof typeof formState, value: string) {
     setFormState((currentFormState) => ({
@@ -133,6 +140,33 @@ function ManagePanel({
     });
     setErrorMessage('');
     onSectionChange('form');
+  }
+
+  function toggleCustomSiteSelection(siteId: string) {
+    setSelectedCustomSiteIds((currentSelectedSiteIds) =>
+      currentSelectedSiteIds.includes(siteId)
+        ? currentSelectedSiteIds.filter(
+            (selectedSiteId) => selectedSiteId !== siteId,
+          )
+        : [...currentSelectedSiteIds, siteId],
+    );
+  }
+
+  function toggleSelectAllCustomSites() {
+    setSelectedCustomSiteIds((currentSelectedSiteIds) =>
+      currentSelectedSiteIds.length === customSites.length
+        ? []
+        : customSites.map((site) => site.id),
+    );
+  }
+
+  function handleBulkDeleteCustomSites() {
+    if (selectedCustomSiteIds.length === 0) {
+      return;
+    }
+
+    onBulkDeleteCustomSites(selectedCustomSiteIds);
+    setSelectedCustomSiteIds([]);
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -303,7 +337,9 @@ function ManagePanel({
               <input
                 aria-label="站点标题"
                 value={formState.title}
-                onChange={(event) => handleFieldChange('title', event.target.value)}
+                onChange={(event) =>
+                  handleFieldChange('title', event.target.value)
+                }
                 placeholder="例如：Java 17 API"
               />
             </label>
@@ -313,7 +349,9 @@ function ManagePanel({
               <input
                 aria-label="站点网址"
                 value={formState.url}
-                onChange={(event) => handleFieldChange('url', event.target.value)}
+                onChange={(event) =>
+                  handleFieldChange('url', event.target.value)
+                }
                 placeholder="例如：https://docs.oracle.com/en/java/"
               />
             </label>
@@ -341,7 +379,9 @@ function ManagePanel({
               <input
                 aria-label="标签"
                 value={formState.tags}
-                onChange={(event) => handleFieldChange('tags', event.target.value)}
+                onChange={(event) =>
+                  handleFieldChange('tags', event.target.value)
+                }
                 placeholder="使用英文逗号分隔，例如：React, Hooks, 文档"
               />
             </label>
@@ -396,7 +436,9 @@ function ManagePanel({
                   const nextFile = event.target.files?.[0] ?? null;
                   setSelectedImportFile(nextFile);
                   setImportPreview(null);
-                  setImportMessage(nextFile ? `已选择文件：${nextFile.name}` : '');
+                  setImportMessage(
+                    nextFile ? `已选择文件：${nextFile.name}` : '',
+                  );
                 }}
               />
             </label>
@@ -426,7 +468,9 @@ function ManagePanel({
             </div>
           </div>
 
-          {importMessage ? <p className={styles.tipText}>{importMessage}</p> : null}
+          {importMessage ? (
+            <p className={styles.tipText}>{importMessage}</p>
+          ) : null}
 
           {importPreview ? (
             <div className={styles.previewCard}>
@@ -456,6 +500,34 @@ function ManagePanel({
               <span>{customSites.length} 条</span>
             </div>
 
+            {customSites.length > 0 ? (
+              <div className={styles.batchToolbar}>
+                <label className={styles.selectAll}>
+                  <input
+                    type="checkbox"
+                    checked={
+                      selectedCustomSiteIds.length === customSites.length
+                    }
+                    onChange={toggleSelectAllCustomSites}
+                  />
+                  <span>全选当前列表</span>
+                </label>
+                <div className={styles.batchActions}>
+                  <span className={styles.batchCount}>
+                    已选 {selectedCustomSiteIds.length} 项
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.warnButton}
+                    disabled={selectedCustomSiteIds.length === 0}
+                    onClick={handleBulkDeleteCustomSites}
+                  >
+                    批量删除
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {customSites.length === 0 ? (
               <p className={styles.emptyHint}>
                 这里会展示你手工新增、导入，或者本地覆盖后的默认站点。
@@ -464,6 +536,14 @@ function ManagePanel({
               <div className={styles.itemList}>
                 {customSites.map((site) => (
                   <article key={site.id} className={styles.item}>
+                    <label className={styles.itemCheck}>
+                      <input
+                        type="checkbox"
+                        checked={selectedCustomSiteIds.includes(site.id)}
+                        onChange={() => toggleCustomSiteSelection(site.id)}
+                        aria-label={`选择站点 ${site.title}`}
+                      />
+                    </label>
                     <div className={styles.itemMain}>
                       <strong>{site.title}</strong>
                       <p>{site.category}</p>
